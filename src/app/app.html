@@ -1,0 +1,93 @@
+<div class="layout">
+
+  <header class="header">
+    <div class="header-brand">
+      <svg class="brand-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M20 2H4C2.9 2 2 2.9 2 4V22L6 18H20C21.1 18 22 17.1 22 16V4C22 2.9 21.1 2 20 2Z" fill="currentColor"/>
+      </svg>
+      <span class="brand-name">ChatFrame</span>
+    </div>
+
+    <div class="header-actions">
+      @if (!showFallback()) {
+        <span class="status-badge">
+          <span class="status-dot"></span>
+          May be blocked by X-Frame-Options
+        </span>
+      }
+      <button class="btn btn-ghost" (click)="toggleView()">
+        {{ showFallback() ? 'Try Iframe' : 'View Fallback' }}
+      </button>
+      <button class="btn btn-primary" (click)="openInNewTab()">
+        Open ChatGPT&nbsp;↗
+      </button>
+    </div>
+  </header>
+
+  <main class="content">
+
+    @if (!showFallback()) {
+      <iframe
+        [src]="chatUrl"
+        title="ChatGPT"
+        class="chat-iframe"
+        allow="clipboard-read; clipboard-write"
+        referrerpolicy="no-referrer"
+      ></iframe>
+    }
+
+    @if (showFallback()) {
+      <div class="fallback">
+        <div class="fallback-card">
+
+          <div class="fallback-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M15 9L9 15M9 9L15 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+
+          <h2>ChatGPT Cannot Be Embedded</h2>
+
+          <p class="fallback-lead">
+            ChatGPT.com blocks iframe embedding using two standard HTTP security headers:
+          </p>
+
+          <div class="info-blocks">
+            <div class="info-block">
+              <code class="info-header">X-Frame-Options: DENY</code>
+              <p>
+                An older HTTP response header that tells the browser to refuse rendering the
+                page inside any <code>&lt;iframe&gt;</code>, <code>&lt;frame&gt;</code>, or
+                <code>&lt;object&gt;</code> element, regardless of the requesting origin.
+              </p>
+            </div>
+            <div class="info-block">
+              <code class="info-header">Content-Security-Policy: frame-ancestors 'none'</code>
+              <p>
+                The modern replacement for <code>X-Frame-Options</code>. The
+                <code>frame-ancestors</code> directive controls which origins are allowed to
+                embed the page. A value of <code>'none'</code> means no origin — including
+                <code>localhost</code> — is permitted.
+              </p>
+            </div>
+          </div>
+
+          <p class="fallback-note">
+            These headers are a defence against
+            <strong>clickjacking attacks</strong>, where a malicious site tricks users into
+            clicking hidden elements from a trusted site overlaid in an invisible iframe.
+            Most major web apps (Google, GitHub, OpenAI, etc.) set them.
+          </p>
+
+          <button class="btn btn-primary btn-large" (click)="openInNewTab()">
+            Open ChatGPT in New Tab&nbsp;↗
+          </button>
+
+        </div>
+      </div>
+    }
+
+  </main>
+
+</div>
